@@ -2,7 +2,7 @@
 
 [中文](README.md) · [Build guide (Chinese)](docs/huawei-edition.md) · [Huawei Music integration (Chinese)](sources/huawei/README.md)
 
-**[Download the Windows x64 installer archive from Baidu Netdisk](https://pan.baidu.com/s/1_leaR3KW6MvyXsjXqGe8UA?pwd=ddae)** · Access code `ddae`
+**[Download the Windows x64 installer archive from GitHub](https://github.com/ddaerxiaoying-hash/folia-major/releases/download/v0.8.6-huawei/Folia-Huawei-0.8.6-Windows-x64.zip)** · **[Baidu Netdisk mirror](https://pan.baidu.com/s/1_leaR3KW6MvyXsjXqGe8UA?pwd=ddae)** · Access code `ddae`
 
 `Folia-Huawei-0.8.6-Windows-x64.zip` · 275 MiB · Unsigned installer
 
@@ -24,4 +24,4 @@ The artist view groups followed, frequently heard, popular and recommended artis
 
 [ddaerxiaoying-hash](https://github.com/ddaerxiaoying-hash) independently maintains this community fork of [Folia v0.8.6](https://github.com/chthollyphile/folia-major/tree/v0.8.6) by [chthollyphile](https://github.com/chthollyphile) and [upstream contributors](https://github.com/chthollyphile/folia-major). Neither Folia nor Huawei endorses this edition.
 
-The `huawei-0.8.6` branch provides source and documentation. Installers are distributed separately via Baidu Netdisk. Personal credentials and separately licensed stroke-order model weights are excluded. The code remains under [GNU AGPL-3.0](LICENSE). Third-party components retain their respective licenses.
+The `huawei-0.8.6` branch provides source and documentation. Installers are distributed via [GitHub Releases](https://github.com/ddaerxiaoying-hash/folia-major/releases/tag/v0.8.6-huawei) and Baidu Netdisk. Personal credentials and separately licensed stroke-order model weights are excluded. The code remains under [GNU AGPL-3.0](LICENSE). Third-party components retain their respective licenses.
