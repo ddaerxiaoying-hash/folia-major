@@ -2,7 +2,7 @@
 
 在 Folia 桌面播放器中登录华为音乐，听歌、查看歌词、管理收藏和歌单。
 
-**[从百度网盘下载华为定制版 · Windows x64](https://pan.baidu.com/s/1_leaR3KW6MvyXsjXqGe8UA?pwd=ddae)**　提取码 `ddae`
+**[从 GitHub 下载华为定制版 · Windows x64](https://github.com/ddaerxiaoying-hash/folia-major/releases/download/v0.8.6-huawei/Folia-Huawei-0.8.6-Windows-x64.zip)** · **[百度网盘备用下载](https://pan.baidu.com/s/1_leaR3KW6MvyXsjXqGe8UA?pwd=ddae)**　提取码 `ddae`
 
 `Folia-Huawei-0.8.6-Windows-x64.zip` · 约 275 MiB · 安装器未签名
 
@@ -10,7 +10,7 @@
 
 ## 安装与登录
 
-1. 从上方网盘下载并解压。GitHub 的 **Code → Download ZIP** 只提供源码。
+1. 任选上方一个链接下载安装压缩包并解压。GitHub 的 **Code → Download ZIP** 只提供源码。
 2. 如果已安装 Folia，请先备份用户数据并完全退出。定制版与原版共用应用标识和数据目录，安装可能覆盖原版。
 3. 运行解压后的安装程序，启动 Folia，在设置中启用「华为音乐」音源，用自己的账号扫码登录。
 
@@ -40,4 +40,4 @@ Get-FileHash .\Folia-Huawei-0.8.6-Windows-x64.zip -Algorithm SHA256
 
 本版由 [ddaerxiaoying-hash](https://github.com/ddaerxiaoying-hash) 基于原作者 [chthollyphile](https://github.com/chthollyphile) 和社区贡献者开发的 [Folia v0.8.6](https://github.com/chthollyphile/folia-major/tree/v0.8.6) 二次开发。感谢[原项目](https://github.com/chthollyphile/folia-major)的所有贡献者。本版由社区独立维护，未经 Folia 官方或华为背书。
 
-本仓库的 `huawei-0.8.6` 分支提供源码和文档，安装包仅通过上方网盘分发。发布内容不含个人账号凭据或单独授权的笔顺模型权重。代码沿用 [GNU AGPL-3.0](LICENSE)，第三方组件和资源遵循各自许可。
+本仓库的 `huawei-0.8.6` 分支提供源码和文档，安装包通过 [GitHub Releases](https://github.com/ddaerxiaoying-hash/folia-major/releases/tag/v0.8.6-huawei) 和百度网盘分发。发布内容不含个人账号凭据或单独授权的笔顺模型权重。代码沿用 [GNU AGPL-3.0](LICENSE)，第三方组件和资源遵循各自许可。
