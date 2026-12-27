@@ -39,4 +39,4 @@ node_modules/.bin/electron.cmd "--user-data-dir=$qa" .
 node node_modules/electron-builder/cli.js --win nsis --x64 --publish never -c.extraMetadata.foliaReleaseChannel=internal -c.beforePack=./packaging-notes/local-preflight.cjs
 ```
 
-本地说明中的检查器针对本次构建固定了产物标识，前端或音源有改动时应重新核实。GitHub 源码仓库不发布二进制安装包。安装器沿用 Folia 的应用标识和用户数据位置，已有官方版时先备份并退出，避免覆盖未保存的设置。
+本地说明中的检查器针对本次构建固定了产物标识，前端或音源有改动时应重新核实。安装压缩包作为 [GitHub Release 附件](https://github.com/ddaerxiaoying-hash/folia-major/releases/tag/v0.8.6-huawei) 单独分发，不纳入 Git 源码历史。安装器沿用 Folia 的应用标识和用户数据位置，已有官方版时先备份并退出，避免覆盖未保存的设置。
