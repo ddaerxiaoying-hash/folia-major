@@ -70,6 +70,7 @@ export const FOLIUM_SOURCE_MEMBER_DESTINATIONS = Object.freeze({
     } satisfies Destinations<OnlineMusicProvider>,
     OnlineSearchProvider: {
         searchSongs: 'search@1.searchSongs',
+        searchArtists: 'search@1.searchArtists',
         searchAlbums: 'search@1.searchAlbums',
         searchPlaylists: 'search@1.searchPlaylists',
     } satisfies Destinations<OnlineSearchProvider>,
@@ -159,6 +160,7 @@ export const FOLIUM_SOURCE_MEMBER_DESTINATIONS = Object.freeze({
         getLikedSongIds: 'library@1.getLikedSongIds',
         getLikedSongCount: 'library@1.getLikedSongCount',
         areSongsLiked: 'library@1.areSongsLiked',
+        getUserArtists: 'library@1.getUserArtists',
         getUserAlbums: 'library@1.getUserAlbums',
         getCloudCollection: 'library@1.getCloudCollection',
         getListeningRankCollections: 'library@1.getListeningRankCollections',
@@ -237,6 +239,7 @@ export const FOLIUM_SOURCE_MEMBER_DESTINATIONS = Object.freeze({
         playlistSubscription: 'derived: mutations@1.subscribePlaylist',
         playlistTrackMutations: 'derived: mutations@1.updatePlaylistTracks',
         likes: 'derived: mutations@1.likeSong',
+        userArtists: 'derived: library@1.getUserArtists',
         userAlbums: 'derived: library@1.getUserAlbums',
         playbackReports: 'derived: reports@1 is there',
         explore: 'derived: explore@1 is there',

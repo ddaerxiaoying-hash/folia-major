@@ -49,6 +49,13 @@ export const navigationCommands: CommandPaletteCommand[] = [
     createHomeTabCommand('playlist', 'Open playlists', 'Open playlist home tab', ['playlist', 'playlists', '歌单']),
     createHomeTabCommand('local', 'Open local music', 'Open local music tab', ['local music', 'local', '本地', '本地音乐']),
     createHomeTabCommand('albums', 'Open albums', 'Open albums tab', ['albums', 'album', '专辑']),
+    {
+        ...createHomeTabCommand('artists', 'Open artists', 'Open artists tab', ['artists', 'artist', '歌手']),
+        isAvailable: () => {
+            const capabilities = omni.getActiveCapabilities();
+            return capabilities.userLibrary && Boolean(capabilities.userArtists);
+        },
+    },
     createHomeTabCommand('navidrome', 'Open Navidrome', 'Open Navidrome tab', ['navidrome', 'navi', '服务器']),
     createHomeTabCommand('radio', 'Open radio', 'Open radio tab', ['radio', 'fm', 'recommended', '电台', '推荐']),
     {

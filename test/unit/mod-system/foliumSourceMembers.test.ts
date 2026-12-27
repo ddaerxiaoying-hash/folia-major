@@ -198,7 +198,8 @@ describe('every member of the internal contract has a place for a Folium 2.0 sou
         // and the words in place of the quality pick list (audioQualityNoticeKey, playback.audio@1.audioQualityNotice),
         // and the other names a source lists for its artists, for the match (lyrics@1.getArtistAliases),
         // and the form of one way to sign in (auth@1.submitLoginMethodForm).
-        expect(count).toBe(165 + 3 + 2 + 1 + 1 + 1);
+        // Artist search, the account artist directory and its availability flag.
+        expect(count).toBe(165 + 3 + 2 + 1 + 1 + 1 + 3);
         // No sub-interface of the provider is left out of the table.
         const slots = Object.entries(FOLIUM_SOURCE_MEMBER_DESTINATIONS.OnlineMusicProvider)
             .filter(([slot, destination]) => slot !== 'capabilities' && (destination.startsWith('derived from') || destination === 'dto'))

@@ -1,6 +1,7 @@
 import type { SongResult } from '../../../../types';
 import type { MediaId, ProviderCollection, ProviderPage } from '../../../../types/onlineMusic';
 import type {
+    LibraryHomeArtistFeed,
     LibraryHomeFeedOwner,
     LibraryHomeFeedResource,
     LibraryHomeFeedSnapshot,
@@ -21,6 +22,7 @@ export const HOME_FEED_RECOMMENDATION_LIMIT = 35;
 
 export type OnlineHomeFeedDeps = {
     getUserAlbums(userId: MediaId, page: { limit: number; offset: number }): Promise<ProviderPage<ProviderCollection>>;
+    getUserArtists(userId: MediaId, page: { limit: number; offset: number }): Promise<ProviderPage<ProviderCollection>>;
     getHomeFeed(limit: number): Promise<{
         personalFm: SongResult[];
         dailySongs: SongResult[];
@@ -132,6 +134,37 @@ export const createFavoriteAlbumsFeed = (
     label: 'favorite albums',
     empty: [],
     load: (owner, isCurrent) => loadAllFavoriteAlbums(deps, owner.userId, isCurrent),
+});
+
+/** 关注的歌手：和收藏专辑同一套按页读完的规则。 */
+const loadAllFavoriteArtists = async (
+    deps: Pick<OnlineHomeFeedDeps, 'getUserArtists'>,
+    userId: MediaId,
+    isCurrent: () => boolean = () => true,
+    pageSize = FAVORITE_ALBUMS_PAGE_SIZE,
+): Promise<LibraryHomeArtistFeed> => {
+    const artists: ProviderCollection[] = [];
+    let partial: true | undefined;
+    let offset = 0;
+    let hasMore = true;
+    while (hasMore && isCurrent()) {
+        const page = await deps.getUserArtists(userId, { limit: pageSize, offset });
+        artists.push(...page.items);
+        partial = partial || page.partial;
+        hasMore = page.hasMore && page.nextOffset > offset;
+        offset = page.nextOffset;
+    }
+    return { items: artists, partial };
+};
+
+/** 关注歌手资源。 */
+export const createFavoriteArtistsFeed = (
+    deps: Pick<OnlineHomeFeedDeps, 'getUserArtists'>,
+): LibraryHomeFeedResource<LibraryHomeArtistFeed> => createHomeFeedResource<LibraryHomeArtistFeed>({
+    label: 'favorite artists',
+    empty: { items: [] },
+    load: (owner, isCurrent) => loadAllFavoriteArtists(deps, owner.userId, isCurrent),
+    isComplete: feed => !feed.partial,
 });
 
 /** 电台 feed 资源：私人 FM 与每日推荐只取封面与数量（卡片由 core/home/homeCards 组装）。 */

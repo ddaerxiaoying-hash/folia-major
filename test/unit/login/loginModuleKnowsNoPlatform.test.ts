@@ -16,6 +16,7 @@ describe('what each platform declares for the sign-in window', () => {
             kugou: { letter: 'K', color: '#2563eb' },
             qq: { letter: 'Q', color: '#16a34a' },
             bodian: { letter: '波', color: '#0d9488' },
+            huawei: { letter: '华', color: '#cf0a2c' },
             fnmusic: { letter: '飞', color: '#0891b2' },
             ytm: { letter: 'Y', color: '#e11d48' },
             spotify: { letter: 'S', color: '#22c55e' },
@@ -37,6 +38,7 @@ describe('what each platform declares for the sign-in window', () => {
             qq: { title: 'folium-mod/qq:login.title', note: 'folium-mod/qq:login.note' },
             // Folium 2.0 S5: a source mod's texts are keys of its own locale files (folium-mod/<mod id>).
             bodian: { title: 'folium-mod/bodian:login.title', note: 'folium-mod/bodian:login.note' },
+            huawei: { title: 'folium-mod/huawei:login.title', note: 'folium-mod/huawei:login.note' },
             fnmusic: { title: 'folium-mod/fnmusic:login.title', note: 'folium-mod/fnmusic:login.note' },
             // The test runs where no browser tells the system: the note is the one for Windows and Linux.
             ytm: { title: 'folium-mod/ytm:login.title', note: 'folium-mod/ytm:login.note' },

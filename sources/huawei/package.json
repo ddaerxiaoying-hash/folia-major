@@ -1,0 +1,5 @@
+{
+  "name": "@folia-sources/huawei",
+  "private": true,
+  "description": "华为音乐桌面音源。仅使用 Folium 公共接口和 Node 内置模块。"
+}

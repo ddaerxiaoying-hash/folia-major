@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LocalSong } from '@/types';
 import type { ProviderCollection, ProviderPage } from '@/types/onlineMusic';
 import type { LibraryHomeActionsController, LibraryHomeResources } from '@/library/core/home/homeModel.contract';
-import { createFavoriteAlbumsFeed, createRadioFeed } from '@/library/core/home/online/onlineHomeFeeds.service';
+import { createFavoriteAlbumsFeed, createFavoriteArtistsFeed, createRadioFeed } from '@/library/core/home/online/onlineHomeFeeds.service';
 import { createNavidromeHomeLibrary, type NavidromeHomeLibraryDeps } from '@/library/core/home/navidrome/navidromeHomeLibrary.service';
 import { createLocalDirectoryTrees } from '@/library/core/directory/localDirectoryTrees.service';
 import { invalidateLeftHomeTab, releaseLibraryHomeResources } from '@/library/core/home/libraryHomeLifetime.service';
@@ -32,21 +32,23 @@ const navidromeDeps = (): NavidromeHomeLibraryDeps => ({
 
 const createResources = () => {
     const getUserAlbums = vi.fn(async (): Promise<ProviderPage<ProviderCollection>> => ({ items: [], hasMore: false, nextOffset: 0 }));
+    const getUserArtists = vi.fn(async (): Promise<ProviderPage<ProviderCollection>> => ({ items: [], hasMore: false, nextOffset: 0 }));
     const getHomeFeed = vi.fn(async () => ({ personalFm: [], dailySongs: [], recommendedCollections: [] }));
     const navidrome = navidromeDeps();
     const loadTrees = vi.fn(async () => []);
     const resources: LibraryHomeResources = {
         favoriteAlbums: createFavoriteAlbumsFeed({ getUserAlbums }),
+        favoriteArtists: createFavoriteArtistsFeed({ getUserArtists }),
         radioFeed: createRadioFeed({ getHomeFeed, songCoverUrl: () => undefined }),
         actions: {} as LibraryHomeActionsController,
         navidromeOverview: createNavidromeHomeLibrary(navidrome),
         localDirectoryTrees: createLocalDirectoryTrees({ loadTrees }),
     };
-    return { resources, getUserAlbums, getHomeFeed, navidromeAlbums: navidrome.getAlbumList2 as ReturnType<typeof vi.fn>, loadTrees };
+    return { resources, getUserAlbums, getUserArtists, getHomeFeed, navidromeAlbums: navidrome.getAlbumList2 as ReturnType<typeof vi.fn>, loadTrees };
 };
 
 const songs = [{ id: '1' }] as LocalSong[];
-const ATTACH = { providerId: 'p', userId: 'u1', canUseAlbums: true, canUseRadio: true } as const;
+const ATTACH = { providerId: 'p', userId: 'u1', canUseAlbums: true, canUseArtists: true, canUseRadio: true } as const;
 
 /** 一个首页 surface 挂载时做的事（任何 suite 都一样）：认领在线数据、ensure 当前页签的数据。 */
 const mountSurface = (resources: LibraryHomeResources, tab: 'albums' | 'radio') => {
@@ -114,6 +116,22 @@ describe('home resources across suites', () => {
 });
 
 describe('ensure on the page-scoped resources', () => {
+    it('keeps followed artists visible and retries incomplete artist data on return', async () => {
+        const { resources, getUserArtists } = createResources();
+        const followed: ProviderCollection = { id: '1', name: 'Followed', type: 'artist', providerId: 'huawei', origin: 'followed' };
+        const recommended: ProviderCollection = { ...followed, id: '2', name: 'Recommended', origin: 'recommended' };
+        getUserArtists.mockResolvedValueOnce({ items: [followed], hasMore: false, nextOffset: 1, partial: true });
+        getUserArtists.mockResolvedValueOnce({ items: [recommended, followed], hasMore: false, nextOffset: 2 });
+        attachOnlineHomeFeeds(resources, { ...ATTACH, tab: 'artists' });
+        await flush();
+        expect(resources.favoriteArtists.getSnapshot()).toMatchObject({ loaded: false, data: { items: [followed] } });
+        attachOnlineHomeFeeds(resources, { ...ATTACH, tab: 'playlist' });
+        attachOnlineHomeFeeds(resources, { ...ATTACH, tab: 'artists' });
+        await flush();
+        expect(resources.favoriteArtists.getSnapshot()).toMatchObject({ loaded: true, data: { items: [recommended, followed] } });
+        expect(getUserArtists).toHaveBeenCalledTimes(2);
+    });
+
     it('the Navidrome overview reads once until invalidated, and an explicit load always reads', async () => {
         const deps = navidromeDeps();
         const overview = createNavidromeHomeLibrary(deps);

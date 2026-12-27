@@ -11,6 +11,26 @@
 /** @type {FormalModelEntry[]} */
 export const FORMAL_MODELS = [
     {
+        module: 'sources/huawei/client/library.ts',
+        model: 'test/formal/huaweiLibrary.model.test.ts',
+        invariants: '切换账号或收藏变化后，旧书库和歌手请求不能返回过期结果。',
+    },
+    {
+        module: 'sources/huawei/main/musicApi.cjs',
+        model: 'test/formal/huaweiLibrary.model.test.ts',
+        invariants: '三类写入按提交顺序串行，失败后队列能继续，写入成功前开始的旧书库读取不能覆盖新结果。',
+    },
+    {
+        module: 'sources/huawei/main/huaweiApiBridge.cjs',
+        model: 'test/formal/huaweiSession.model.test.ts',
+        invariants: '已取消、替换或退出的登录不能落盘。重复回调不能覆盖当前账号。',
+    },
+    {
+        module: 'sources/huawei/main/musicApi.cjs',
+        model: 'test/formal/huaweiSession.model.test.ts',
+        invariants: '过期复核不能清掉在请求发出后登录的新账号。',
+    },
+    {
         module: 'src/components/visualizer/monet/monetPortraitCrossfade.ts',
         model: 'test/formal/monetPortraitCrossfade.model.test.ts',
         invariants: '第一张图和保底图不等播放继续才能显示。连续切歌和取消交接时保留可回退的底图，完成交接后显示目标封面。过期回收不误删新图，图层数有上限，停止切歌后最终只剩当前封面。',

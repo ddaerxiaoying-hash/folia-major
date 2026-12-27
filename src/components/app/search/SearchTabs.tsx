@@ -10,6 +10,7 @@ import { omni } from '../../../services/onlineMusic/omni';
 
 const KIND_LABEL_KEYS: Record<SearchKind, string> = {
     song: 'search.kindSong',
+    artist: 'search.kindArtist',
     album: 'search.kindAlbum',
     playlist: 'search.kindPlaylist',
 };

@@ -22,6 +22,7 @@ import { readText } from './sourceText.mjs';
 export const LIST_FILE = 'dev/dedicatus/platformNamePlaces.mjs';
 
 export const PLATFORM_NAMES = {
+    huawei: /huawei|华为/i,
     netease: /netease|网易/i,
     qq: /qq/i,
     kugou: /kugou|酷狗/i,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Disc, ListMusic } from 'lucide-react';
+import { ArrowUpRight, Disc, ListMusic, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { SearchCollectionResult } from '../../../stores/useSearchNavigationStore';
 import { getSizedCoverUrl } from '../../../utils/coverUrl';
@@ -22,6 +22,7 @@ const yearOf = (publishedAt?: number) => {
 
 const SearchCollectionRow: React.FC<SearchCollectionRowProps> = ({ collection, index, style, onOpenCollection }) => {
     const { t, i18n } = useTranslation();
+    const isArtist = collection.type === 'artist';
     const isAlbum = collection.type === 'album';
     const coverUrl = getSizedCoverUrl(collection.coverUrl, 140);
     const artistNames = (collection.artists ?? []).map(artist => artist.name).filter(Boolean).join(' / ');
@@ -47,10 +48,12 @@ const SearchCollectionRow: React.FC<SearchCollectionRowProps> = ({ collection, i
             >
                 <span className="search-row-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <span className="search-collection-art" aria-hidden="true">
-                    {isAlbum ? <span className="search-collection-disc" /> : <span className="search-collection-shadow" />}
-                    <span className="search-row-cover flex items-center justify-center">
+                    {isArtist ? null : isAlbum ? <span className="search-collection-disc" /> : <span className="search-collection-shadow" />}
+                    <span className="search-row-cover flex items-center justify-center" style={isArtist ? { borderRadius: '50%' } : undefined}>
                         {coverUrl ? (
                             <img src={coverUrl} alt="" loading="lazy" />
+                        ) : isArtist ? (
+                            <UserRound size={22} className="opacity-30" />
                         ) : isAlbum ? (
                             <Disc size={22} className="opacity-30" />
                         ) : (

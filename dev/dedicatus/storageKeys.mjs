@@ -23,6 +23,7 @@ export const STORAGE_KEYS = [
     'main:GEMINI_API_MODEL',
     'main:GPU_PREFERENCE',
     'main:HIDE_TASKBAR_ICON',
+    'main:HUAWEI_MUSIC_SESSION_V1',
     'main:KUGOU_API_SESSION_V1',
     'main:KUGOU_API_SESSION_V2',
     'main:LAST_SEEN_UPDATE_VERSION',

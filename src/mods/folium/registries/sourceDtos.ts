@@ -302,7 +302,7 @@ export const toHostCollection = (providerId: OnlineProviderId, collection: Foliu
     const creator = record(raw.creator);
     const aliases = textList(raw.aliases);
     const coverUrl = optionalText(raw.coverUrl);
-    const numbers = (['trackCount', 'albumCount', 'publishedAt', 'playCount', 'updatedAt', 'tracksUpdatedAt'] as const)
+    const numbers = (['trackCount', 'albumCount', 'originCount', 'publishedAt', 'playCount', 'updatedAt', 'tracksUpdatedAt'] as const)
         .flatMap((field) => {
             const value = finite(raw[field]);
             return value === undefined ? [] : [[field, value] as const];
@@ -315,6 +315,8 @@ export const toHostCollection = (providerId: OnlineProviderId, collection: Foliu
         ...(coverUrl ? { coverUrl } : {}),
         ...(typeof raw.description === 'string' ? { description: raw.description } : {}),
         ...Object.fromEntries(numbers),
+        ...(raw.origin === 'recommended' || raw.origin === 'popular' || raw.origin === 'frequent' || raw.origin === 'followed'
+            ? { origin: raw.origin } : {}),
         ...(typeof raw.isOwned === 'boolean' ? { isOwned: raw.isOwned } : {}),
         ...(creator ? { creator: toHostUser(creator) } : {}),
         ...(artists.length > 0 ? { artists } : {}),
@@ -340,6 +342,8 @@ export const toSourceCollection = (collection: ProviderCollection): FoliumSource
         ...(collection.coverUrl ? { coverUrl: collection.coverUrl } : {}),
         ...(collection.description !== undefined ? { description: collection.description } : {}),
         ...(collection.trackCount !== undefined ? { trackCount: collection.trackCount } : {}),
+        ...(collection.origin ? { origin: collection.origin } : {}),
+        ...(collection.originCount !== undefined ? { originCount: collection.originCount } : {}),
         ...(collection.albumCount !== undefined ? { albumCount: collection.albumCount } : {}),
         ...(collection.isOwned !== undefined ? { isOwned: collection.isOwned } : {}),
         ...(collection.creator ? { creator: toSourceUser(collection.creator) } : {}),
@@ -385,6 +389,7 @@ export const toHostPage = <To>(
     return {
         items,
         ...(total !== undefined ? { total } : {}),
+        ...(page?.partial === true ? { partial: true as const } : {}),
         hasMore: page?.hasMore === true,
         nextOffset: nextOffset ?? offset + given.length,
     };

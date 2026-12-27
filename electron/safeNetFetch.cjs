@@ -92,6 +92,20 @@ const safeNetFetch = ({ net, session }, input, init) => {
             } catch { /* already finished */ }
         }, { once: true });
 
+        // Manual redirects are events in Electron. Return the target for caller-side validation,
+        // never follow it with the original headers or cookies.
+        if (request.redirect === 'manual') {
+            clientRequest.on('redirect', (status, _method, target) => {
+                if (locallyAborted || settled) return;
+                try {
+                    settle(resolve, new Response(null, { status, headers: { Location: target } }));
+                } catch (error) {
+                    settle(reject, error);
+                }
+                // Electron cancels the request when this listener returns without followRedirect().
+            });
+        }
+
         clientRequest.on('response', (incoming) => {
             if (locallyAborted || settled) return;
             const status = incoming.statusCode;

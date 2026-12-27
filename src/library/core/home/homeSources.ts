@@ -25,7 +25,7 @@ import { onlineHiddenScope } from '../directory/directoryVisibility';
 // 首页是两级页签：一级是组（Folia、当前在线音源、本地、Navidrome），二级是组里的页。存下来的是「页」，组由页推出
 // （homeGroupOfTab）；resolveHomeTabs 给全部的页，resolveHomeGroups 把它们分进组、定每个组点了去哪一页。
 
-const ONLINE_TABS: readonly LibraryHomeOnlineTab[] = ['playlist', 'radio', 'albums', 'explore'];
+const ONLINE_TABS: readonly LibraryHomeOnlineTab[] = ['playlist', 'radio', 'albums', 'artists', 'explore'];
 
 export const isOnlineHomeTab = (tab: LibraryHomeTabKey): tab is LibraryHomeOnlineTab => (
     (ONLINE_TABS as readonly string[]).includes(tab)
@@ -70,6 +70,7 @@ export const resolveHomeOnlineSource = ({
         needsRelogin: provider?.error === 'auth-required',
         collections: provider?.collections || [],
         canUsePlaylists: capabilities.userLibrary && capabilities.playlists,
+        canUseArtists: capabilities.userLibrary && Boolean(capabilities.userArtists),
         canUseAlbums: capabilities.userLibrary && Boolean(capabilities.userAlbums),
         canUseRadio: capabilities.recommendations,
         canUseExplore: Boolean(capabilities.explore),
@@ -79,12 +80,13 @@ export const resolveHomeOnlineSource = ({
 
 /** 某个在线页签为什么不可用（可用时为 undefined）。 */
 export const resolveOnlineTabUnavailableReason = (
-    source: Pick<LibraryHomeOnlineSource, 'providerLabel' | 'canUsePlaylists' | 'canUseAlbums' | 'canUseRadio' | 'canUseExplore'>,
+    source: Pick<LibraryHomeOnlineSource, 'providerLabel' | 'canUsePlaylists' | 'canUseAlbums' | 'canUseArtists' | 'canUseRadio' | 'canUseExplore'>,
     tab: LibraryHomeOnlineTab,
 ): LibraryHomeMessage | undefined => {
     const values = { provider: source.providerLabel };
     if (tab === 'playlist') return source.canUsePlaylists ? undefined : { key: 'status.providerLibraryUnavailable', values };
     if (tab === 'albums') return source.canUseAlbums ? undefined : { key: 'status.providerUserAlbumsUnavailable', values };
+    if (tab === 'artists') return source.canUseArtists ? undefined : { key: 'status.providerUserArtistsUnavailable', values };
     if (tab === 'explore') return source.canUseExplore ? undefined : { key: 'status.providerRecommendationsUnavailable', values };
     return source.canUseRadio ? undefined : { key: 'status.providerRecommendationsUnavailable', values };
 };
@@ -103,6 +105,7 @@ export type LibraryHomeTabVisibility = {
     radio: boolean;
     explore: boolean;
     albums: boolean;
+    artists: boolean;
     local: boolean;
 };
 
@@ -119,7 +122,7 @@ export const resolveHomeTabs = ({
 }: {
     visibility: LibraryHomeTabVisibility;
     navidromeEnabled: boolean;
-    online: Pick<LibraryHomeOnlineSource, 'providerLabel' | 'canUsePlaylists' | 'canUseAlbums' | 'canUseRadio' | 'canUseExplore'>;
+    online: Pick<LibraryHomeOnlineSource, 'providerLabel' | 'canUsePlaylists' | 'canUseAlbums' | 'canUseArtists' | 'canUseRadio' | 'canUseExplore'>;
     localAvailability: LibraryHomeLocalAvailability;
 }): LibraryHomeTab[] => [
     ...(visibility.folia ? [{ key: 'folia' as const, label: { key: 'home.foliaTab', fallback: 'Folia' } }] : []),
@@ -127,6 +130,7 @@ export const resolveHomeTabs = ({
     ...(visibility.radio ? [{ key: 'radio' as const, label: { key: 'home.radioTab' }, disabledReason: resolveOnlineTabUnavailableReason(online, 'radio') }] : []),
     ...(visibility.explore && online.canUseExplore ? [{ key: 'explore' as const, label: { key: 'home.explore' } }] : []),
     ...(visibility.albums ? [{ key: 'albums' as const, label: { key: 'home.albums' }, disabledReason: resolveOnlineTabUnavailableReason(online, 'albums') }] : []),
+    ...(visibility.artists && online.canUseArtists ? [{ key: 'artists' as const, label: { key: 'home.artists' } }] : []),
     ...(visibility.local ? [{ key: 'local' as const, label: { key: 'localMusic.folder' }, disabledReason: resolveLocalUnavailableReason(localAvailability) }] : []),
     ...(navidromeEnabled ? [{ key: 'navidrome' as const, label: { key: 'navidrome.title', fallback: 'Navidrome' } }] : []),
 ];
@@ -153,7 +157,7 @@ export const translateHomeTabs = (tabs: readonly LibraryHomeTab[], t: TFunction)
 
 /** 在线页签的标题文案 key。 */
 export const onlineHomeTitleKey = (tab: LibraryHomeOnlineTab): string => (
-    tab === 'playlist' ? 'home.playlists' : tab === 'albums' ? 'home.albums' : tab === 'explore' ? 'home.explore' : 'home.radioTab'
+    tab === 'playlist' ? 'home.playlists' : tab === 'albums' ? 'home.albums' : tab === 'artists' ? 'home.artists' : tab === 'explore' ? 'home.explore' : 'home.radioTab'
 );
 
 /**
@@ -164,15 +168,18 @@ export const resolveOnlineHomeLoading = ({
     tab,
     source,
     favoriteAlbumsLoading,
+    favoriteArtistsLoading,
     radioFeedLoading,
 }: {
     tab: LibraryHomeTabKey;
-    source: Pick<LibraryHomeOnlineSource, 'canUsePlaylists' | 'canUseAlbums' | 'canUseRadio' | 'collections' | 'user'>;
+    source: Pick<LibraryHomeOnlineSource, 'canUsePlaylists' | 'canUseAlbums' | 'canUseArtists' | 'canUseRadio' | 'collections' | 'user'>;
     favoriteAlbumsLoading: boolean;
+    favoriteArtistsLoading: boolean;
     radioFeedLoading: boolean;
 }): boolean => (
     (tab === 'playlist' && source.canUsePlaylists && source.collections.length === 0 && source.user !== null)
     || (tab === 'albums' && source.canUseAlbums && favoriteAlbumsLoading)
+    || (tab === 'artists' && source.canUseArtists && favoriteArtistsLoading)
     || (tab === 'radio' && source.canUseRadio && radioFeedLoading)
 );
 
@@ -220,6 +227,15 @@ export const resolveHomeDirectoryKey = ({
 export const resolveHomeHiddenScope = (tab: LibraryHomeTabKey, providerId: string): LibraryHiddenScope => (
     tab === 'local' || tab === 'folia' ? 'local' : tab === 'navidrome' ? 'navidrome' : onlineHiddenScope(providerId)
 );
+
+/** After a source switch, a provider-only tab may have disappeared. Keep the selection visible. */
+export const resolveProviderTab = (tab: LibraryHomeTabKey, tabs: readonly LibraryHomeTabView[], canUseExplore: boolean): LibraryHomeTabKey => {
+    // The palette can still open a hidden Explore page if the source supports it.
+    if (tab === 'explore') return canUseExplore ? tab : 'playlist';
+    if (tab !== 'artists' || tabs.some(item => item.key === tab)) return tab;
+    const online = tabs.filter(item => isOnlineHomeTab(item.key));
+    return (online.find(item => !item.disabledReason) ?? online.at(0) ?? tabs.find(item => !item.disabledReason) ?? tabs.at(0))?.key ?? 'playlist';
+};
 
 const GROUP_ORDER: readonly LibraryHomeGroupKey[] = ['folia', 'online', 'local', 'navidrome'];
 

@@ -1271,8 +1271,8 @@ export function usePlaybackQueueController({
         return () => setLocalSearchCollectionsReader(null);
     }, [localLibraryCatalog, localPlaylists, localSongs, t]);
 
-    const handleSearchOverlaySubmit = useCallback(async (requestedSource?: SearchSource, requestedKind?: SearchKind) => {
-        const trimmedQuery = searchQuery.trim();
+    const handleSearchOverlaySubmit = useCallback(async (requestedSource?: SearchSource, requestedKind?: SearchKind, requestedQuery?: string) => {
+        const trimmedQuery = (requestedQuery ?? searchQuery).trim();
         if (!trimmedQuery) {
             return;
         }

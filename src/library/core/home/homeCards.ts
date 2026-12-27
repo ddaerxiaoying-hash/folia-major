@@ -50,6 +50,38 @@ export const buildOnlineAlbumCards = (albums: readonly ProviderCollection[], t: 
     }))
 );
 
+// 歌手卡片的副标题先说清卡片的来由：关注的、常听的、还是按平台热度挑的。
+const artistCardLabel = (artist: ProviderCollection, t: TFunction): string => {
+    if (artist.origin === 'followed') return t('home.artistFollowed');
+    if (artist.origin === 'frequent') return t('home.artistFrequent', { count: artist.originCount || 0 });
+    if (artist.origin === 'popular') return t('home.artistPopular');
+    if (artist.origin === 'recommended') return t('home.artistRecommended');
+    return '';
+};
+
+// 墙面磁贴只画角标、不画副标题，所以卡片的来由要放进角标里，扫一眼就能分清。
+const artistCardBadge = (artist: ProviderCollection, t: TFunction): string => {
+    if (artist.origin === 'followed') return t('home.artistFollowed');
+    if (artist.origin === 'frequent') return t('home.artistFrequentShort', { count: artist.originCount || 0 });
+    if (artist.origin === 'popular') return t('home.artistPopularShort');
+    if (artist.origin === 'recommended') return t('home.artistRecommendedShort');
+    return '';
+};
+
+export const buildOnlineArtistCards = (artists: readonly ProviderCollection[], t: TFunction): LibraryHomeCard[] => (
+    artists.map(artist => ({
+        id: artist.id,
+        name: artist.name,
+        coverUrl: artist.coverUrl,
+        trackCount: artist.trackCount,
+        badge: artistCardBadge(artist, t) || undefined,
+        description: artistCardLabel(artist, t) || artist.description || t('navidrome.artists'),
+        summary: artist.description || '',
+        type: 'artist',
+        raw: artist,
+    }))
+);
+
 type RadioSource = {
     id: string | number;
     name: string;

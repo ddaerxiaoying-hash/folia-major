@@ -11,6 +11,7 @@ import {
     resolveHomeGroups,
     resolveHomeOnlineSource,
     resolveHomeTabs,
+    resolveProviderTab,
     resolveLocalUnavailableReason,
     resolveOnlineHomeLoading,
     resolveOnlineTabUnavailableReason,
@@ -60,6 +61,16 @@ const source = (patch: Partial<Parameters<typeof resolveHomeOnlineSource>[0]> = 
     ...patch,
 });
 
+it('leaves a missing artists tab after a source switch and respects hidden or unavailable tabs', () => {
+    const tabs = [{ key: 'radio', label: 'Radio', disabledReason: 'Unavailable' }, { key: 'albums', label: 'Albums' }] as const;
+    expect(resolveProviderTab('artists', [...tabs, { key: 'artists', label: 'Artists' }], false)).toBe('artists');
+    expect(resolveProviderTab('artists', tabs, false)).toBe('albums');
+    expect(resolveProviderTab('artists', [{ key: 'local', label: 'Local' }], false)).toBe('local');
+    expect(resolveProviderTab('folia', tabs, false)).toBe('folia');
+    expect(resolveProviderTab('explore', tabs, true)).toBe('explore');
+    expect(resolveProviderTab('explore', tabs, false)).toBe('playlist');
+});
+
 describe('resolveHomeOnlineSource', () => {
     it('prefers the provider summary: its user, collections and short name', () => {
         const user = { id: 7, nickname: 'U' };
@@ -97,7 +108,7 @@ describe('home tabs', () => {
 
     it('lists playlist, radio, albums, local and navidrome in that order', () => {
         const tabs = resolveHomeTabs({
-            visibility: { folia: false, playlist: true, radio: true, explore: false, albums: true, local: true },
+            visibility: { folia: false, playlist: true, radio: true, explore: false, albums: true, artists: true, local: true },
             navidromeEnabled: true,
             online,
             localAvailability: supported,
@@ -109,7 +120,7 @@ describe('home tabs', () => {
 
     it('hides the tabs the layout settings turn off and Navidrome when it is disabled', () => {
         const tabs = resolveHomeTabs({
-            visibility: { folia: false, playlist: true, radio: false, explore: false, albums: true, local: false },
+            visibility: { folia: false, playlist: true, radio: false, explore: false, albums: true, artists: true, local: false },
             navidromeEnabled: false,
             online,
             localAvailability: supported,
@@ -118,7 +129,7 @@ describe('home tabs', () => {
     });
 
     it('shows explore after radio only when the provider has a page of its own and the setting is on', () => {
-        const visibility = { folia: false, playlist: true, radio: true, explore: true, albums: true, local: false };
+        const visibility = { folia: false, playlist: true, radio: true, explore: true, albums: true, artists: true, local: false };
         const withPage = source({ capabilities: { ...ALL, explore: true } });
         const keysOf = (online: ReturnType<typeof source>, shown = visibility) => resolveHomeTabs({
             visibility: shown,
@@ -127,13 +138,14 @@ describe('home tabs', () => {
             localAvailability: supported,
         }).map(tab => tab.key);
         expect(keysOf(withPage)).toEqual(['playlist', 'radio', 'explore', 'albums']);
+        expect(keysOf(source({ capabilities: { ...ALL, userArtists: true } }))).toEqual(['playlist', 'radio', 'albums', 'artists']);
         expect(keysOf(source())).toEqual(['playlist', 'radio', 'albums']);
         expect(keysOf(withPage, { ...visibility, explore: false })).toEqual(['playlist', 'radio', 'albums']);
     });
 
     it('gives each unavailable tab its reason, naming the provider', () => {
         const tabs = translateHomeTabs(resolveHomeTabs({
-            visibility: { folia: false, playlist: true, radio: true, explore: false, albums: true, local: true },
+            visibility: { folia: false, playlist: true, radio: true, explore: false, albums: true, artists: true, local: true },
             navidromeEnabled: false,
             online: source({ capabilities: NONE }),
             localAvailability: { supported: false, reason: 'insecure-http' },
@@ -168,7 +180,7 @@ describe('home tabs', () => {
 
 describe('home groups (two-level tabs)', () => {
     const supported = { supported: true, reason: null } as const;
-    const everything = { folia: true, playlist: true, radio: true, explore: true, albums: true, local: true };
+    const everything = { folia: true, playlist: true, radio: true, explore: true, albums: true, artists: true, local: true };
     const pages = (online = source({ capabilities: { ...ALL, explore: true } }), visibility = everything, navidromeEnabled = true) => (
         translateHomeTabs(resolveHomeTabs({ visibility, navidromeEnabled, online, localAvailability: supported }), t)
     );
@@ -202,7 +214,7 @@ describe('home groups (two-level tabs)', () => {
     });
 
     it('leaves out a group with no page shown', () => {
-        const tabs = pages(undefined, { folia: false, playlist: false, radio: false, explore: false, albums: false, local: true }, false);
+        const tabs = pages(undefined, { folia: false, playlist: false, radio: false, explore: false, albums: false, artists: false, local: true }, false);
         expect(groupsOf({ tabs, active: 'local' }).map(group => group.key)).toEqual(['local']);
     });
 
@@ -242,7 +254,7 @@ describe('home groups (two-level tabs)', () => {
 describe('online loading and import state', () => {
     it('the playlist tab is loading while a signed-in account has no playlists yet', () => {
         const signedIn = source({ provider: summary({ user: { id: 1, nickname: 'U' } }) });
-        const base = { favoriteAlbumsLoading: false, radioFeedLoading: false };
+        const base = { favoriteAlbumsLoading: false, favoriteArtistsLoading: false, radioFeedLoading: false };
         expect(resolveOnlineHomeLoading({ ...base, tab: 'playlist', source: signedIn })).toBe(true);
         expect(resolveOnlineHomeLoading({ ...base, tab: 'playlist', source: { ...signedIn, collections: [collection('a')] } })).toBe(false);
         expect(resolveOnlineHomeLoading({ ...base, tab: 'playlist', source: { ...signedIn, user: null } })).toBe(false);
@@ -251,11 +263,11 @@ describe('online loading and import state', () => {
 
     it('albums and radio follow their resources, unless the tab is unavailable', () => {
         const online = source();
-        expect(resolveOnlineHomeLoading({ tab: 'albums', source: online, favoriteAlbumsLoading: true, radioFeedLoading: false })).toBe(true);
-        expect(resolveOnlineHomeLoading({ tab: 'albums', source: { ...online, canUseAlbums: false }, favoriteAlbumsLoading: true, radioFeedLoading: false })).toBe(false);
-        expect(resolveOnlineHomeLoading({ tab: 'radio', source: online, favoriteAlbumsLoading: true, radioFeedLoading: false })).toBe(false);
-        expect(resolveOnlineHomeLoading({ tab: 'radio', source: online, favoriteAlbumsLoading: false, radioFeedLoading: true })).toBe(true);
-        expect(resolveOnlineHomeLoading({ tab: 'local', source: online, favoriteAlbumsLoading: true, radioFeedLoading: true })).toBe(false);
+        expect(resolveOnlineHomeLoading({ tab: 'albums', source: online, favoriteAlbumsLoading: true, favoriteArtistsLoading: false, radioFeedLoading: false })).toBe(true);
+        expect(resolveOnlineHomeLoading({ tab: 'albums', source: { ...online, canUseAlbums: false }, favoriteAlbumsLoading: true, favoriteArtistsLoading: false, radioFeedLoading: false })).toBe(false);
+        expect(resolveOnlineHomeLoading({ tab: 'radio', source: online, favoriteAlbumsLoading: true, favoriteArtistsLoading: false, radioFeedLoading: false })).toBe(false);
+        expect(resolveOnlineHomeLoading({ tab: 'radio', source: online, favoriteAlbumsLoading: false, favoriteArtistsLoading: false, radioFeedLoading: true })).toBe(true);
+        expect(resolveOnlineHomeLoading({ tab: 'local', source: online, favoriteAlbumsLoading: true, favoriteArtistsLoading: true, radioFeedLoading: true })).toBe(false);
     });
 
     it('any import in flight or an active scan makes the import buttons busy', () => {

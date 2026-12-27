@@ -132,3 +132,12 @@ describe('safeNetFetch', () => {
         expect(made).toHaveLength(0);
     });
 });
+
+it('surfaces a manual redirect without following it', async () => {
+    const target = 'https://cdn.example.com/a';
+    const { net, made } = fakeNet(req => req.emit('redirect', 302, 'GET', target, {}));
+    const response = await bindSafeNetFetch(net)('https://audio.example.com/a', { redirect: 'manual' });
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe(target);
+    expect(made).toHaveLength(1);
+});

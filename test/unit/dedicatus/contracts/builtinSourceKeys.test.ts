@@ -19,6 +19,7 @@ const constant = (file: string, name: string) => {
 
 /** 每个平台的键在哪个文件的哪个常量里。 */
 const KEY_CONSTANTS: Record<string, Array<[file: string, name: string]>> = {
+    huawei: [['sources/huawei/main/session.cjs', 'SESSION_KEY']],
     kugou: [['sources/kugou/main/kugouApiBridge.cjs', 'SESSION_KEY'], ['sources/kugou/main/kugouApiBridge.cjs', 'LEGACY_SESSION_KEY']],
     qq: [['sources/qq/main/qqAuthSessionRepository.cjs', 'SESSION_KEY']],
     bodian: [['sources/bodian/main/session.cjs', 'SESSION_KEY'], ['sources/bodian/main/session.cjs', 'DEVICE_KEY']],

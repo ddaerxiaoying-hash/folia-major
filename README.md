@@ -1,3 +1,17 @@
+# Folia 0.8.6 华为音乐定制版
+
+本分支由 [ddaerxiaoying-hash](https://github.com/ddaerxiaoying-hash) 基于原作者 [chthollyphile](https://github.com/chthollyphile) 和社区贡献者的 [Folia v0.8.6](https://github.com/chthollyphile/folia-major/tree/v0.8.6) 二次开发。感谢原作者及所有贡献者。本版本由社区独立维护，未获 Folia 官方或华为背书。项目代码继续使用 [GNU AGPL-3.0](LICENSE)，第三方组件及资源按各自许可使用。
+
+**定制分支为 `huawei-0.8.6`。** 本分支分享源码与[构建说明](docs/huawei-edition.md)。下方原项目介绍中的下载、徽章和版本发布链接指向上游，官方安装包不包含本分支的华为改动。
+
+- 增加华为音乐音源、扫码授权和会话恢复，支持搜索歌曲、歌手、专辑、歌单，浏览公开歌单。
+- 接入书库、歌曲和专辑收藏、空歌单创建，提供已关注、常听、热门和推荐歌手。
+- 修复界面显示已登录但账号业务持续拒绝访问时的失效会话处理。单曲下架不会单独触发账号退出。
+- 推荐页根据收藏、歌手热门曲目和公开歌单组合生成，不代表华为官方推荐。没有普通歌单曲目编辑和播放历史上报。
+- 每位用户使用自己的账号，音质和曲目可用性受账号权限与地区限制。源码不附带个人凭据或单独授权的笔顺模型权重。
+
+---
+
 <p align="center">
   <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
 </p>

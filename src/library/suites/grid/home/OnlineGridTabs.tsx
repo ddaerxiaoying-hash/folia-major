@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Disc3, ListMusic, Radio } from 'lucide-react';
+import { Compass, Disc3, ListMusic, Radio, Users } from 'lucide-react';
 import type { LibraryHomeGroupView, LibraryHomeOnlineTab, LibraryHomeTabKey } from '../../../core/home/homeModel.contract';
 import type { DesktopGrid3DAction } from './DesktopGrid3DSurface';
 import { GridViewTabs } from './GridViewTabs';
@@ -14,6 +14,7 @@ const ONLINE_TAB_ICONS: Record<LibraryHomeOnlineTab, React.ReactNode> = {
     playlist: <ListMusic size={13} />,
     radio: <Radio size={13} />,
     explore: <Compass size={13} />,
+    artists: <Users size={13} />,
     albums: <Disc3 size={13} />,
 };
 

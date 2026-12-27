@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +32,7 @@ type SearchWorkspaceProps = {
     theme: Theme;
     isDaylight: boolean;
     onClose: () => void;
-    onSubmitSearch: (source?: SearchSource, kind?: SearchKind) => void;
+    onSubmitSearch: (source?: SearchSource, kind?: SearchKind, query?: string) => void;
     onLoadMore: () => void;
     onPlayTrack: (track: UnifiedSong) => void;
     onAddTrackToQueue: (track: UnifiedSong) => void;
@@ -52,6 +52,7 @@ type SearchWorkspaceProps = {
 
 const PLACEHOLDER_KEYS: Record<SearchKind, string> = {
     song: 'search.placeholder',
+    artist: 'search.placeholderArtist',
     album: 'search.placeholderAlbum',
     playlist: 'search.placeholderPlaylist',
 };
@@ -85,7 +86,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         searchError,
         hasMore,
         scrollTop,
-        setSearchQuery,
         setSearchScrollTop,
     } = useSearchNavigationStore(useShallow(state => ({
         searchQuery: state.searchQuery,
@@ -101,9 +101,10 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
         searchError: state.searchError,
         hasMore: state.hasMore,
         scrollTop: state.scrollTop,
-        setSearchQuery: state.setSearchQuery,
         setSearchScrollTop: state.setSearchScrollTop,
     })));
+    const [draft, setDraft] = useState(searchQuery);
+    useEffect(() => { if (isSearchOpen) setDraft(searchQuery); }, [isSearchOpen, searchQuery]);
     const results = useMemo(() => {
         const raw = searchResults || [];
         return resolveTrackDisplay ? raw.map(resolveTrackDisplay) : raw;
@@ -180,13 +181,13 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                 className="search-field flex-1"
                                 onSubmit={(event) => {
                                     event.preventDefault();
-                                    onSubmitSearch();
+                                    onSubmitSearch(undefined, undefined, draft);
                                 }}
                             >
                                 <span className={`search-field-mark ${isSearching ? 'is-busy' : ''}`} aria-hidden="true" />
                                 <input
-                                    value={searchQuery}
-                                    onChange={event => setSearchQuery(event.target.value)}
+                                    value={draft}
+                                    onChange={event => setDraft(event.target.value)}
                                     placeholder={t(PLACEHOLDER_KEYS[searchKind])}
                                     autoFocus
                                 />
@@ -206,8 +207,8 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                             source={searchSourceTab}
                             kinds={kinds}
                             kind={searchKind}
-                            onSelectSource={source => onSubmitSearch(source)}
-                            onSelectKind={kind => onSubmitSearch(searchSourceTab, kind)}
+                            onSelectSource={source => onSubmitSearch(source, undefined, draft)}
+                            onSelectKind={kind => onSubmitSearch(searchSourceTab, kind, draft)}
                         />
 
                         <div className="search-meta">

@@ -79,6 +79,7 @@ export interface ProviderCapabilities {
     playlistTrackMutations?: boolean;
     likes?: boolean;
     userAlbums?: boolean;
+    userArtists?: boolean;
     /** The provider accepts a listening report for a track the user actually played. */
     playbackReports?: boolean;
     /** The provider has a recommendation page of its own, read through `explore`. */
@@ -121,6 +122,8 @@ export interface ProviderAccountSummary {
 }
 
 export interface ProviderPage<T> {
+    /** Some optional discovery results could not be loaded. */
+    partial?: true;
     items: T[];
     total?: number;
     hasMore: boolean;
@@ -224,6 +227,9 @@ export interface ProviderHistoryEntry {
 export type ListeningRankRange = 'week' | 'all';
 
 export interface ProviderCollection {
+    /** How this artist entered the account directory. */
+    origin?: 'followed' | 'frequent' | 'popular' | 'recommended';
+    originCount?: number;
     /** A provider's named radio stream: selecting the card starts FM with this mode. */
     personalFm?: PersonalFmLaunch;
     /** The account's listening ranking over this span (type `listening_rank`): read-only, made by the platform. */
@@ -372,8 +378,8 @@ export interface ProviderSearchContext {
     session?: string;
 }
 
-/** What a search looks for: songs, albums or playlists (`omni.getProviderSearchKinds`). */
-export type ProviderSearchKind = 'song' | 'album' | 'playlist';
+/** What a search looks for: songs, artists, albums or playlists (`omni.getProviderSearchKinds`). */
+export type ProviderSearchKind = 'song' | 'artist' | 'album' | 'playlist';
 
 export interface OnlineSearchProvider {
     /**
@@ -381,6 +387,8 @@ export interface OnlineSearchProvider {
      * `context.session`; one that keeps nothing between pages ignores the context.
      */
     searchSongs(query: string, limit: number, offset: number, context?: ProviderSearchContext): Promise<ProviderPage<UnifiedSong>>;
+    /** Artists found directly by name. */
+    searchArtists?(query: string, limit: number, offset: number): Promise<ProviderPage<ProviderCollection>>;
     /**
      * Albums found by the query, as collections of type 'album' that `catalog.getAlbumTracks` opens.
      * Left out where the platform has no album search: the search page then offers no album tab.
@@ -917,6 +925,7 @@ export interface OnlineLibraryProvider {
      */
     areSongsLiked?(ids: MediaId[]): Promise<Record<string, boolean>>;
     getUserAlbums?(userId: MediaId, limit: number, offset: number): Promise<ProviderPage<ProviderCollection>>;
+    getUserArtists?(userId: MediaId, limit: number, offset: number): Promise<ProviderPage<ProviderCollection>>;
     /** The entry that stands for the account's cloud songs among its collections; null where it has none to show. */
     getCloudCollection?(user?: ProviderUser): Promise<ProviderCollection | null>;
     /**

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LibraryHomeFeedOwner, LibraryHomeResources } from '../core/home/homeModel.contract';
 import type { HomeSurfaceProps } from '../../components/app/home/homeSurfaceTypes';
-import { createFavoriteAlbumsFeed, createRadioFeed } from '../core/home/online/onlineHomeFeeds.service';
+import { createFavoriteAlbumsFeed, createFavoriteArtistsFeed, createRadioFeed } from '../core/home/online/onlineHomeFeeds.service';
 import { onlineHomeFeedDeps } from '../core/home/online/onlineHomeFeedDeps.service';
 import { createLibraryHomeActions } from '../core/home/libraryHomeActions.service';
 import { createNavidromeHomeLibrary } from '../core/home/navidrome/navidromeHomeLibrary.service';
@@ -42,6 +42,7 @@ export const useLibraryHomeResources = (
     surfaceRef.current = surface;
     const [resources] = useState<LibraryHomeResources>(() => ({
         favoriteAlbums: createFavoriteAlbumsFeed(onlineHomeFeedDeps),
+        favoriteArtists: createFavoriteArtistsFeed(onlineHomeFeedDeps),
         radioFeed: createRadioFeed(onlineHomeFeedDeps),
         actions: createLibraryHomeActions(createLibraryHomePort(() => surfaceRef.current)),
         navidromeOverview: createNavidromeHomeLibrary(navidromeHomeLibraryDeps),
