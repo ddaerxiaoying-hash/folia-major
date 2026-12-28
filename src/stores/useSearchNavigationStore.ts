@@ -157,7 +157,7 @@ export const resolveSearchSource = (
         return tab;
     }
     if (tab === UNSET_SEARCH_SOURCE) return activeProviderId;
-    if (tab !== 'playlist' && tab !== 'albums' && tab !== 'radio' && tab !== 'explore' && tab !== 'folia') return tab as OnlineProviderId;
+    if (tab !== 'playlist' && tab !== 'albums' && tab !== 'artists' && tab !== 'radio' && tab !== 'explore' && tab !== 'folia') return tab as OnlineProviderId;
     return activeProviderId;
 };
 
@@ -251,7 +251,7 @@ const searchLocalCollections = (
     offset: number,
 ): SearchExecutionResult => {
     const lowerQuery = query.toLowerCase();
-    const matches = (localSearchCollectionsReader?.(kind) ?? []).filter(collection => nameMatches(
+    const matches = (kind === 'artist' ? [] : localSearchCollectionsReader?.(kind) ?? []).filter(collection => nameMatches(
         lowerQuery,
         [collection.name, ...(collection.artists ?? []).map(artist => artist.name)],
     ));
@@ -385,7 +385,7 @@ const executeSearch = async (
 };
 
 const isHomeOnlineViewTab = (tab: unknown): tab is HomeOnlineViewTab => (
-    tab === 'playlist' || tab === 'albums' || tab === 'radio' || tab === 'explore'
+    tab === 'playlist' || tab === 'albums' || tab === 'artists' || tab === 'radio' || tab === 'explore'
 );
 
 /**

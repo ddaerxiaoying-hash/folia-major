@@ -2,7 +2,7 @@
 
 # Folium API 参考
 
-当前契约版本：**Folium 2.5**。
+当前契约版本：**Folium 2.6**。
 
 本文列出模组能用到的全部公开类型，内容直接来自契约文件 [`src/mods/folium/contract.ts`](../../src/mods/folium/contract.ts)
 （client 入口）、[`src/mods/folium/sources/contract.ts`](../../src/mods/folium/sources/contract.ts)（音源）与 [`src/mods/folium/mainContract.ts`](../../src/mods/folium/mainContract.ts)（main 入口），
@@ -2691,6 +2691,7 @@ interface FoliumSourcePage<T>
 
 | 成员 | 类型 | 说明 |
 | --- | --- | --- |
+| `partial?` | `true` | Some optional discovery results could not be loaded. |
 | `items` | `T[]` | The page, in the source's order. |
 | `total?` | `number` | The whole list's length, where the source says it. |
 | `hasMore` | `boolean` | There are more after this page. |
@@ -2790,6 +2791,8 @@ Folium 2: a playlist, an album, an artist, or a list the source makes (`radio`, 
 
 | 成员 | 类型 | 说明 |
 | --- | --- | --- |
+| `origin?` | `'followed' \| 'frequent' \| 'popular' \| 'recommended'` | How this artist entered the account directory. |
+| `originCount?` | `number` |  |
 | `id` | `string` | The source's own id. |
 | `type` | `'playlist' \| 'album' \| 'artist' \| 'radio' \| 'cloud' \| 'listening_rank' \| 'artist_songs' \| (string & {})` | What it is. |
 | `name` | `string` | Its name. |
@@ -2837,6 +2840,7 @@ Folium 2: `search@1`.
 | --- | --- | --- |
 | `readonly access?` | `FoliumSourceAccess` | Whether searching needs an account; read when the host builds its search sources. May be a getter. |
 | `searchSongs()` | `(query: string, limit: number, offset: number, context?: FoliumSourceSearchContext): Promise<FoliumSourcePage<FoliumSourceSong>>` | Songs for `query`, `limit` from `offset`. |
+| `searchArtists?()` | `(query: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>` | Artist search results that open by source id. |
 | `searchAlbums?()` | `(query: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>` | Albums (`type: 'album'`); left out where the source has no album search. |
 | `searchPlaylists?()` | `(query: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>` | Playlists (`type: 'playlist'`); left out where the source has no playlist search. |
 
@@ -3329,6 +3333,7 @@ Folium 2: `library@1`, the signed-in account's lists. `userId` is the signed-in 
 | `getLikedSongCount?()` | `(userId: string): Promise<number \| null>` | How many songs the liked list holds, as the source counts; null where it does not say. |
 | `areSongsLiked?()` | `(ids: string[]): Promise<Record<string, boolean>>` | Whether each song is liked, by id; one the source says nothing of is left out. |
 | `getUserAlbums?()` | `(userId: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>` | The account's saved albums. |
+| `getUserArtists?()` | `(userId: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>` | Artists followed by or suggested to the active account. |
 | `getCloudCollection?()` | `(user?: FoliumSourceUser): Promise<FoliumSourceCollection \| null>` | The entry of the account's cloud songs (`type: 'cloud'`); null where it has none. |
 | `getListeningRankCollections?()` | `(user: FoliumSourceUser): Promise<FoliumSourceCollection[]>` | The entries of the account's listening ranking (`type: 'listening_rank'`), one a span. |
 
@@ -4201,7 +4206,7 @@ Folium 2: `api.windows` of a source mod.
 The Folium version this host implements; mods read it at runtime as `folium.host.folium`.
 
 ```ts
-const FOLIUM_VERSION = Object.freeze({ major: 2, minor: 5 })
+const FOLIUM_VERSION = Object.freeze({ major: 2, minor: 6 })
 ```
 
 ### FoliumId

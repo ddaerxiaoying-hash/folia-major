@@ -405,7 +405,7 @@ const createModSystem = ({
             const win = getMainWindowSafe();
             return win && !win.isDestroyed() ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options);
         },
-        createHiddenWindow: ({ partition, backgroundThrottling, webPreferences: _ignored, ...options }) => new BrowserWindow({
+        createHiddenWindow: ({ partition, ephemeralLogin, backgroundThrottling, webPreferences: _ignored, ...options }) => new BrowserWindow({
             ...options,
             show: false,
             webPreferences: {
@@ -414,7 +414,10 @@ const createModSystem = ({
                 nodeIntegration: false,
                 // A hidden window runs a mod's page, never the app's: its alert / confirm / prompt would be a native box in the app's name.
                 disableDialogs: true,
-                ...(partition ? { partition } : {}),
+                // Authorization pages need a fresh in-memory session even if the source has a persistent partition.
+                ...(ephemeralLogin === true
+                    ? { partition: 'login-' + require('node:crypto').randomUUID(), devTools: false, spellcheck: false }
+                    : partition ? { partition } : {}),
                 ...(backgroundThrottling === false ? { backgroundThrottling: false } : {}),
             },
         }),

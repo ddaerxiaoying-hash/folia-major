@@ -77,6 +77,8 @@ export type LibraryHomeOnlineSource = {
     collections: ProviderCollection[];
     canUsePlaylists: boolean;
     canUseAlbums: boolean;
+    /** 账户关注的歌手（capabilities.userArtists）：没有时歌手页签不可用。 */
+    canUseArtists: boolean;
     canUseRadio: boolean;
     /** provider 有自己的推荐页（capabilities.explore）：没有时探索页签不出现。 */
     canUseExplore: boolean;
@@ -122,6 +124,11 @@ export interface LibraryHomeFeedResource<TData> {
 }
 
 /** 电台页签的数据（omni.getHomeFeed 的结果；封面在读取时就按 provider 解析好）。 */
+export type LibraryHomeArtistFeed = {
+    items: ProviderCollection[];
+    partial?: true;
+};
+
 export type LibraryHomeRadioFeed = {
     personalFmCoverUrl?: string;
     /** false：provider 这次没给私人 FM 的歌（平台没有可拿来起电台的歌时），FM 卡不出现。未声明时照旧出现。 */
@@ -143,6 +150,8 @@ export type LibraryHomeRadioFeed = {
  */
 export type LibraryHomeResources = {
     favoriteAlbums: LibraryHomeFeedResource<ProviderCollection[]>;
+    /** 关注的歌手（平台有这份列表时才有内容）。 */
+    favoriteArtists: LibraryHomeFeedResource<LibraryHomeArtistFeed>;
     radioFeed: LibraryHomeFeedResource<LibraryHomeRadioFeed | null>;
     actions: LibraryHomeActionsController;
     /** Navidrome 页签的概览（进页签时 ensure；离开页签或首页时作废，下次进来重读）。 */
@@ -166,6 +175,8 @@ export type LibraryHomeCard = {
     trackIds?: string[];
     isVirtual?: boolean;
     raw?: unknown;
+    /** 覆盖磁贴角标；不设时用「种类 · 数量」。歌手卡片用它说明这张卡为什么在这里。 */
+    badge?: string;
     /** Navidrome 专辑卡的展示字段（交给集合描述）。 */
     albumArtist?: string;
     albumYear?: number;

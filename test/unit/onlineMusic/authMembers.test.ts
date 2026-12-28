@@ -39,6 +39,9 @@ const AUTH_MEMBERS: Record<string, string[]> = {
         'opensLoginPageItself', 'showsKeptAccountAtStart', 'signInRanOut', 'startLogin',
     ],
     // 表单式登录：不扫码不开浏览器，登录窗口按 getLoginForm 声明渲染账号密码表单。
+    huawei: [
+        'cancelLogin', 'checkLogin', 'getLoginStatus', 'getLoginTexts', 'getLoginTtlMs', 'logout', 'openLoginPage', 'signInRanOut', 'startLogin',
+    ],
     fnmusic: [
         'checkLogin', 'describeLoginFailure', 'getLoginForm', 'getLoginStatus', 'getLoginTexts', 'logout', 'startLogin', 'submitLoginForm',
     ],

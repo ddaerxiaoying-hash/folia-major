@@ -64,7 +64,7 @@
   "outOfScope": [
     { "id": "mobile-tv-native", "description": "Android / iOS / TV 原生客户端" }
   ],
-  "supportedPlatforms": ["网易云音乐", "QQ 音乐", "酷狗音乐", "波点音乐", "飞牛音乐", "洛雪音源", "Spotify", "YouTube Music", "Apple Music", "Navidrome"],
+  "supportedPlatforms": ["华为音乐", "网易云音乐", "QQ 音乐", "酷狗音乐", "波点音乐", "飞牛音乐", "洛雪音源", "Spotify", "YouTube Music", "Apple Music", "Navidrome"],
   "providerRequest": {
     "platformNames": [
       "喜马拉雅", "酷我", "kuwo",

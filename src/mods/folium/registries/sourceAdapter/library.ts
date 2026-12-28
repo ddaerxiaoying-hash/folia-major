@@ -14,6 +14,7 @@ export const buildLibrary = (kit: SourceAdapterKit, library: FoliumSourceLibrary
     const getLikedSongIds = library.getLikedSongIds?.bind(library);
     const getLikedSongCount = library.getLikedSongCount?.bind(library);
     const areSongsLiked = library.areSongsLiked?.bind(library);
+    const getUserArtists = library.getUserArtists?.bind(library);
     const getUserAlbums = library.getUserAlbums?.bind(library);
     const getCloudCollection = library.getCloudCollection?.bind(library);
     const getListeningRankCollections = library.getListeningRankCollections?.bind(library);
@@ -36,6 +37,11 @@ export const buildLibrary = (kit: SourceAdapterKit, library: FoliumSourceLibrary
                 const answer = record(await kit.run('areSongsLiked', () => areSongsLiked(ids.map(String))));
                 return Object.fromEntries(Object.entries(answer ?? {}).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean'));
             },
+        } : {}),
+        ...(getUserArtists ? {
+            getUserArtists: async (userId, limit, offset) => toHostPage(
+                await kit.run('getUserArtists', () => getUserArtists(String(userId), limit, offset)), offset, kit.collection,
+            ),
         } : {}),
         ...(getUserAlbums ? {
             getUserAlbums: async (userId, limit, offset) => toHostPage(

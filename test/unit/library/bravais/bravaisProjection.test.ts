@@ -43,6 +43,11 @@ describe('home cards', () => {
             { key: 'card:radio:4', kind: 'feed', title: 'Card 4', subtitle: '', coverUrl: undefined, badge: '[feed]' },
         ]);
     });
+    it('lets a card replace the kind badge, so the wall can say why it is there', () => {
+        const items = projectHomeCards([card(5, 'artist', { badge: 'Followed' })],
+            { kindLabel: kind => `[${kind}]`, trackCount: count => `${count} tracks` });
+        expect(items[0].badge).toBe('Followed');
+    });
 });
 
 describe('collection tracks', () => {

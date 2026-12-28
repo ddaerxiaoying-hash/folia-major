@@ -756,12 +756,13 @@ export const omni = {
         const search = provider.search;
         return [
             'song' as const,
+            ...(search.searchArtists && providerSupports(provider, 'artists') ? ['artist' as const] : []),
             ...(search.searchAlbums && providerSupports(provider, 'albums') ? ['album' as const] : []),
             ...(search.searchPlaylists && providerSupports(provider, 'playlists') ? ['playlist' as const] : []),
         ];
     },
 
-    // Albums or playlists found at one provider (`getProviderSearchKinds` says which it finds); an
+    // Artists, albums or playlists found at one provider (`getProviderSearchKinds` says which it finds); an
     // empty page where it finds none of the kind.
     async searchProviderCollections(
         providerId: OmniProviderId,
@@ -771,9 +772,12 @@ export const omni = {
     ): Promise<OmniPage<OmniCollection>> {
         if (!omni.getProviderSearchKinds(providerId).includes(kind)) return emptyPage(page.offset);
         const search = requireOnlineMusicProvider(providerId).search!;
-        const found = kind === 'album'
-            ? await search.searchAlbums!(query, page.limit, page.offset)
-            : await search.searchPlaylists!(query, page.limit, page.offset);
+        const found = kind === 'artist'
+            ? await search.searchArtists?.(query, page.limit, page.offset)
+            : kind === 'album'
+                ? await search.searchAlbums?.(query, page.limit, page.offset)
+                : await search.searchPlaylists?.(query, page.limit, page.offset);
+        if (!found) return emptyPage(page.offset);
         // A provider names its own collections: one that answers with another's would open nowhere.
         return { ...found, items: found.items.filter(collection => collection.providerId === providerId) };
     },
@@ -1000,6 +1004,28 @@ export const omni = {
             && Boolean(provider?.mutations?.updatePlaylistTracks);
     },
 
+    // Some accounts can create an empty list but do not allow adding tracks through this client.
+    emptyPlaylistTarget(): OmniProviderSummary | undefined {
+        const account = this.getActiveProviderSummary();
+        if (!account?.user || account.status !== 'authenticated' || !isSourceShown(account.providerId)) return undefined;
+        const provider = getOnlineMusicProvider(account.providerId);
+        return provider?.mutations?.createPlaylist && !provider.mutations.updatePlaylistTracks ? account : undefined;
+    },
+
+    async createEmptyPlaylist(name: string): Promise<OmniCollection> {
+        const account = this.emptyPlaylistTarget();
+        const mutations = account && getOnlineMusicProvider(account.providerId)?.mutations;
+        if (!account || !mutations?.createPlaylist || !name.trim()) {
+            throw new OnlineProviderError('unsupported', 'Cannot create an empty playlist', account?.providerId);
+        }
+        const created = await mutations.createPlaylist(name.trim());
+        // The remote create succeeded. A failed refresh must never prompt a duplicate write.
+        if (this.getActiveProviderSummary()?.user?.id === account.user?.id && activeProviderId() === account.providerId) {
+            await this.refreshProviderPlaylists(account.providerId).catch(() => undefined);
+        }
+        return created;
+    },
+
     // Whether a playlist can be made on the song's provider to put the song in.
     canCreatePlaylistForSong(song: SongResult): boolean {
         const source = getPlaybackSourceRef(song);
@@ -1060,7 +1086,7 @@ export const omni = {
         if (
             isReadOnlyListType(collection.type)
             || !providerSupports(provider, 'mutations')
-            || !providerSupports(provider, 'playlistSubscription')
+            || (collection.type !== 'album' && !providerSupports(provider, 'playlistSubscription'))
             || provider?.mutations?.canSubscribe?.(collection) === false
         ) {
             return false;
@@ -1074,6 +1100,9 @@ export const omni = {
 
     async getUserAlbums(userId: MediaId, page: PageInput): Promise<OmniPage<OmniCollection>> {
         return withActiveProvider(async provider => provider.library?.getUserAlbums?.(userId, page.limit, page.offset) ?? emptyPage(page.offset));
+    },
+    async getUserArtists(userId: MediaId, page: PageInput): Promise<OmniPage<OmniCollection>> {
+        return withActiveProvider(async provider => provider.library?.getUserArtists?.(userId, page.limit, page.offset) ?? emptyPage(page.offset));
     },
 
     // A provider without this read answers with nothing read, and not whole: nothing held is taken away.

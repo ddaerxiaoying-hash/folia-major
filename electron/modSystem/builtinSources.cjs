@@ -56,6 +56,14 @@ const BUILTIN_SOURCE_TABLE = Object.freeze({
         native: [],
         external: Object.freeze({ awesome: 'folium-netease' }),
     }),
+    huawei: Object.freeze({
+        sources: ['huawei'],
+        storeKeys: ['HUAWEI_MUSIC_SESSION_V1'],
+        storeName: 'huawei-music-auth',
+        partitions: [],
+        userDataDirs: [],
+        native: [],
+    }),
     kugou: Object.freeze({
         sources: ['kugou'],
         storeKeys: ['KUGOU_API_SESSION_V2', 'KUGOU_API_SESSION_V1'],

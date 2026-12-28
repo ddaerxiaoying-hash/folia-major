@@ -1,0 +1,33 @@
+{
+  "folium": 2,
+  "id": "huawei",
+  "name": "华为音乐",
+  "version": "1.0.0",
+  "author": "Folia Huawei",
+  "description": "华为音乐扫码登录、曲库搜索、书库与收藏、标准及无损播放、行级歌词。",
+  "client": "client.mjs",
+  "main": "index.cjs",
+  "locales": "locales",
+  "sources": [
+    {
+      "id": "huawei",
+      "name": {
+        "zh-CN": "华为音乐",
+        "en": "Huawei Music",
+        "in": "Huawei Music",
+        "vi": "Huawei Music"
+      },
+      "requires": [
+        "songs@1",
+        "playback.audio@1",
+        "lyrics@1",
+        "auth@1",
+        "search@1",
+        "catalog@1",
+        "library@1",
+        "recommendations@1",
+        "mutations@1"
+      ]
+    }
+  ]
+}

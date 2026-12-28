@@ -113,3 +113,15 @@ public/nebbia-strokes.json
 .coven/
 # ignore workbuddy
 .workbuddy/
+
+# Huawei local sessions, private handover notes and installer output
+huawei-music-auth.json*
+sources/huawei/修改记录-小艺.md
+sources/huawei/*.bak*
+*.pfx
+*.p12
+*.key
+.env
+*.asar
+Folia-Setup-*.exe
+Folia-Huawei-*.zip

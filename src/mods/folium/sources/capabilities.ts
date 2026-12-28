@@ -31,7 +31,7 @@ export type FoliumStandardCapability = keyof typeof FOLIUM_SOURCE_CAPABILITY_VER
 
 /** The members of each standard capability at version 1, in the order the contract lists them. */
 export const FOLIUM_SOURCE_CAPABILITY_MEMBERS: Readonly<Record<FoliumStandardCapability, readonly string[]>> = Object.freeze({
-    search: ['access', 'searchSongs', 'searchAlbums', 'searchPlaylists'],
+    search: ['access', 'searchSongs', 'searchArtists', 'searchAlbums', 'searchPlaylists'],
     songs: ['access', 'metadataMatch', 'getSong', 'getSongs', 'songsPerRequest', 'getAvailability', 'getReplacement', 'getPlayedSong', 'getPageUrl', 'counterpartSources', 'getCounterparts'],
     'playback.audio': ['getAudioSource', 'audioQualityLevels', 'audioQualityNotice', 'previewNotice', 'keepAudio', 'hasKeptAudio'],
     'playback.external': [
@@ -52,7 +52,7 @@ export const FOLIUM_SOURCE_CAPABILITY_MEMBERS: Readonly<Record<FoliumStandardCap
         'checkAfterLogin', 'getSetup', 'runSetupAction',
     ],
     library: [
-        'getSongLikeId', 'getUserPlaylists', 'getLikedSongIds', 'getLikedSongCount', 'areSongsLiked', 'getUserAlbums',
+        'getSongLikeId', 'getUserPlaylists', 'getLikedSongIds', 'getLikedSongCount', 'areSongsLiked', 'getUserAlbums', 'getUserArtists',
         'getCloudCollection', 'getListeningRankCollections',
     ],
     catalog: [

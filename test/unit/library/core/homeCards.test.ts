@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import type { ProviderCollection } from '@/types/onlineMusic';
 import {
     buildOnlineAlbumCards,
+    buildOnlineArtistCards,
     buildOnlinePlaylistCards,
     buildOnlineRadioCards,
     getProviderCollectionArtistLabel,
@@ -42,6 +43,22 @@ describe('online home cards', () => {
             ['x', 'album', 'A, B'],
             ['y', 'album', 't:player.unknownArtist'],
         ]);
+    });
+
+    it('artist cards say where they came from: followed, often saved, or popular', () => {
+        const cards = buildOnlineArtistCards([
+            collection({ id: 'a', type: 'artist', origin: 'followed' }),
+            collection({ id: 'b', type: 'artist', origin: 'frequent', originCount: 16 }),
+            collection({ id: 'c', type: 'artist', origin: 'popular' }),
+            collection({ id: 'r', type: 'artist', origin: 'recommended' }),
+            collection({ id: 'd', type: 'artist', description: 'bio' }),
+        ], t);
+        expect(cards.map(card => card.description)).toEqual([
+            't:home.artistFollowed', 't:home.artistFrequent', 't:home.artistPopular', 't:home.artistRecommended', 'bio']);
+        // 磁贴只画角标：来由必须落在 badge 上，否则墙上根本看不出这张卡为什么在这里。
+        expect(cards.map(card => card.badge)).toEqual([
+            't:home.artistFollowed', 't:home.artistFrequentShort', 't:home.artistPopularShort', 't:home.artistRecommendedShort', undefined]);
+        expect(cards.every(card => card.type === 'artist')).toBe(true);
     });
 
     it('the artist label prefers artists over the creator', () => {

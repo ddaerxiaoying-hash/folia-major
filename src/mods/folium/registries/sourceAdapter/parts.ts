@@ -161,6 +161,7 @@ export const deriveFoliumSourceCapabilities = (parts: FoliumSourceParts): Provid
     playlistSubscription: has(parts.mutations, 'subscribePlaylist'),
     playlistTrackMutations: has(parts.mutations, 'updatePlaylistTracks'),
     likes: has(parts.mutations, 'likeSong'),
+    userArtists: has(parts.library, 'getUserArtists'),
     userAlbums: has(parts.library, 'getUserAlbums'),
     playbackReports: Boolean(parts.reports),
     explore: Boolean(parts.explore),

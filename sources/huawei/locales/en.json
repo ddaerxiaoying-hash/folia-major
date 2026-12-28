@@ -1,0 +1,12 @@
+{
+  "name": {
+    "short": "Huawei",
+    "full": "Huawei Music"
+  },
+  "login": {
+    "title": "Sign in to Huawei Music",
+    "note": "Scan the QR code in the Huawei authorization window."
+  },
+  "unavailable": "Sign in to Huawei Music or try another track.",
+  "liked": "Liked songs"
+}

@@ -32,6 +32,7 @@ import type { FoliumSourceRoute } from './parts';
 const QUALITY_LEVELS = new Set<unknown>(['standard', 'high', 'ultra', 'lossless', 'hires']);
 
 export const buildSearch = (kit: SourceAdapterKit, search: FoliumSourceSearch): OnlineSearchProvider => {
+    const searchArtists = search.searchArtists?.bind(search);
     const searchAlbums = search.searchAlbums?.bind(search);
     const searchPlaylists = search.searchPlaylists?.bind(search);
     return {
@@ -40,6 +41,9 @@ export const buildSearch = (kit: SourceAdapterKit, search: FoliumSourceSearch): 
             offset,
             kit.song,
         ),
+        ...(searchArtists ? {
+            searchArtists: async (query, limit, offset) => toHostPage(await kit.run('searchArtists', () => searchArtists(query, limit, offset)), offset, kit.collection),
+        } : {}),
         ...(searchAlbums ? {
             searchAlbums: async (query, limit, offset) => toHostPage(await kit.run('searchAlbums', () => searchAlbums(query, limit, offset)), offset, kit.collection),
         } : {}),

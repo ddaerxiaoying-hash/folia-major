@@ -16,7 +16,7 @@
 // 里面的每个文件都算模组的内容），路径改成拷过去的位置。这个文件只给编辑器看，宿主不读它。
 
 /** The Folium version this host implements; mods read it at runtime as `folium.host.folium`. */
-export declare const FOLIUM_VERSION: { readonly major: 2; readonly minor: 5 };
+export declare const FOLIUM_VERSION: { readonly major: 2; readonly minor: 6 };
 
 /** `modid:name`, like a Forge ResourceLocation. The mod id part is added by the host. */
 export type FoliumId = string;
@@ -3399,6 +3399,8 @@ export interface FoliumSourcesService {
 
 /** Folium 2: one page of a list, read by offset. */
 export interface FoliumSourcePage<T> {
+    /** Some optional discovery results could not be loaded. */
+    partial?: true;
     /** The page, in the source's order. */
     items: T[];
     /** The whole list's length, where the source says it. */
@@ -3514,6 +3516,9 @@ export interface FoliumSourceFmLaunch {
  * `listening_rank`, `artist_songs`).
  */
 export interface FoliumSourceCollection {
+    /** How this artist entered the account directory. */
+    origin?: 'followed' | 'frequent' | 'popular' | 'recommended';
+    originCount?: number;
     /** The source's own id. */
     id: string;
     /** What it is. */
@@ -3571,6 +3576,8 @@ export interface FoliumSourceSearch {
     readonly access?: FoliumSourceAccess;
     /** Songs for `query`, `limit` from `offset`. */
     searchSongs(query: string, limit: number, offset: number, context?: FoliumSourceSearchContext): Promise<FoliumSourcePage<FoliumSourceSong>>;
+    /** Artist search results that open by source id. */
+    searchArtists?(query: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>;
     /** Albums (`type: 'album'`); left out where the source has no album search. */
     searchAlbums?(query: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>;
     /** Playlists (`type: 'playlist'`); left out where the source has no playlist search. */
@@ -4146,6 +4153,8 @@ export interface FoliumSourceLibrary {
     areSongsLiked?(ids: string[]): Promise<Record<string, boolean>>;
     /** The account's saved albums. */
     getUserAlbums?(userId: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>;
+    /** Artists followed by or suggested to the active account. */
+    getUserArtists?(userId: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>>;
     /** The entry of the account's cloud songs (`type: 'cloud'`); null where it has none. */
     getCloudCollection?(user?: FoliumSourceUser): Promise<FoliumSourceCollection | null>;
     /** The entries of the account's listening ranking (`type: 'listening_rank'`), one a span. */

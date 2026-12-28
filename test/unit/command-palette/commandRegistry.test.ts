@@ -284,6 +284,22 @@ const createContext = (overrides: CommandPaletteContextOverrides = {}): CommandP
 };
 
 describe('command palette registry', () => {
+    it('opens the artists tab only for sources with a user artist library', async () => {
+        const context = createContext();
+        const command = COMMAND_PALETTE_COMMANDS.find(entry => entry.id === 'home-artists')!;
+        const { omni } = await import('@/services/onlineMusic/omni');
+        const caps = omni.getActiveCapabilities();
+        const active = vi.spyOn(omni, 'getActiveCapabilities');
+        try {
+            for (const [userLibrary, userArtists] of [[false, true], [true, false], [true, true]]) {
+                active.mockReturnValue({ ...caps, userLibrary, userArtists });
+                expect(command.isAvailable!(context)).toBe(userLibrary && userArtists);
+            }
+            await command.execute('', context);
+            expect(context.navigation.selectHomeViewTab).toHaveBeenCalledWith('artists');
+        } finally { active.mockRestore(); }
+    });
+
     it('cycles the subtitle content mode via the unified command', async () => {
         const context = createContext();
         const command = COMMAND_PALETTE_COMMANDS.find(entry => entry.id === 'settings-cycle-subtitle-content-mode');
@@ -688,6 +704,7 @@ describe('command palette registry', () => {
             'search-current', 'search-local', 'search-navidrome',
             'search-kugou', 'search-qq', 'search-bodian', 'search-ytm',
             'search-spotify', 'search-appleMusic', 'search-fnmusic', 'search-lxmusic',
+            'search-huawei',
         ]);
         const kugou = COMMAND_PALETTE_COMMANDS.find(command => command.id === 'search-kugou')!;
         expect(kugou.textSource).toBe('runtime');

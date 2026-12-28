@@ -1,0 +1,12 @@
+{
+  "name": {
+    "short": "Huawei",
+    "full": "Huawei Music"
+  },
+  "login": {
+    "title": "Đăng nhập Huawei Music",
+    "note": "Quét mã QR trong cửa sổ ủy quyền Huawei."
+  },
+  "unavailable": "Đăng nhập Huawei Music hoặc thử bài khác.",
+  "liked": "Bài hát yêu thích"
+}

@@ -10,7 +10,7 @@ import type {
     LibraryHomeTabView,
 } from './homeModel.contract';
 import type { LibraryAccountController } from '../account/account.contract';
-import { homeGroupOfTab, isOnlineHomeTab, resolveHomeGroups, resolveHomeOnlineSource, resolveHomeTabs, translateHomeTabs } from './homeSources';
+import { homeGroupOfTab, isOnlineHomeTab, resolveHomeGroups, resolveHomeOnlineSource, resolveHomeTabs, resolveProviderTab, translateHomeTabs } from './homeSources';
 import { resolveActiveProviderSummary } from '../account/accountRules';
 import { readOnlineProviderCapabilities, readOnlineProviderLabel } from './online/onlineHomeProvider.service';
 import { useSearchNavigationStore } from '../../../stores/useSearchNavigationStore';
@@ -73,13 +73,15 @@ export const useLibraryHomeSources = ({
         rememberedOnlineTab: state.homeOnlineTab,
         setTab: state.setHomeViewTab,
     })));
-    const tab = storedTab === 'folia' && !folia ? rememberedOnlineTab : storedTab;
+    const requestedTab = storedTab === 'folia' && !folia ? rememberedOnlineTab : storedTab;
     const visibility = useHomeLayoutSettingsStore(useShallow(state => ({
         folia: folia && state.showHomeTabFolia,
         playlist: state.showHomeTabPlaylist,
         radio: state.showHomeTabRadio,
         explore: state.showHomeTabExplore,
         albums: state.showHomeTabAlbums,
+        // 歌手页签没有独立开关：平台有「关注的歌手」才出现，没有就不出现（和探索一样）。
+        artists: true,
         local: state.showHomeTabLocal,
     })));
     // The FM card doubles as the mode readout: the card is the only place the current mode shows
@@ -89,25 +91,18 @@ export const useLibraryHomeSources = ({
     const personalFmSelection = usePersonalFmModeStore(state => selectProviderPersonalFm(state, providerId));
     const provider = useMemo(() => resolveActiveProviderSummary(providers, providerId), [providerId, providers]);
     const capabilities = readOnlineProviderCapabilities(providerId);
-    const { userLibrary, playlists: canListPlaylists, userAlbums, recommendations, personalFmModes, explore } = capabilities;
+    const { userLibrary, playlists: canListPlaylists, userAlbums, userArtists, recommendations, personalFmModes, explore } = capabilities;
     const online = useMemo(() => resolveHomeOnlineSource({
         providerId,
         provider,
-        capabilities: { ...capabilities, userLibrary, playlists: canListPlaylists, userAlbums, recommendations, personalFmModes, explore },
+        capabilities: { ...capabilities, userLibrary, playlists: canListPlaylists, userAlbums, userArtists, recommendations, personalFmModes, explore },
         fallbackLabel: readOnlineProviderLabel(providerId),
         platformAvailable: true,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capabilities 每次读都是新对象，有意按下面用到的几个开关比较
     }), [
         // capabilities 每次读都是新对象：按用到的几个开关比较。
-        canListPlaylists, explore, personalFmModes, provider, providerId, recommendations, userAlbums, userLibrary,
+        canListPlaylists, explore, personalFmModes, provider, providerId, recommendations, userAlbums, userArtists, userLibrary,
     ]);
-
-    // The explore tab is gone after a switch to a provider without one, and a stored choice of it
-    // may be older than the switch.
-    useEffect(() => {
-        // 只改存着的就是 explore 的情形：存的是 Folia、这里只是按在线组记住的页显示时不写（见 folia 参数）。
-        if (storedTab === 'explore' && !online.canUseExplore) setTab('playlist');
-    }, [online.canUseExplore, setTab, storedTab]);
 
     const localAvailability = getLocalLibraryAvailability();
     const tabs = useMemo(() => translateHomeTabs(resolveHomeTabs({
@@ -127,6 +122,11 @@ export const useLibraryHomeSources = ({
         });
         return () => { live = false; };
     }, []);
+    const tab = sourcesSettled ? resolveProviderTab(requestedTab, tabs, online.canUseExplore) : requestedTab;
+    useEffect(() => {
+        // A suite without the Folia group only borrows the remembered online tab.
+        if (requestedTab === storedTab && tab !== storedTab) setTab(tab);
+    }, [requestedTab, setTab, storedTab, tab]);
     const noSources = sourcesSettled && providers.length === 0;
     const onlineLabel = noSources ? t('home.onlineGroup') : online.providerLabel;
     const groups = useMemo(

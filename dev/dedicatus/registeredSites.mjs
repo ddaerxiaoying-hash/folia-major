@@ -49,6 +49,7 @@ export const REGISTERED_SITES = [
         selectors: ["Property[key.name='whole'] > Literal.value[value=true]"],
         include: ['src/services/onlineMusic/**', 'sources/**'],
         sites: {
+            'sources/huawei/client/library.ts': { getLikedSongIds: '主进程逐页读取混合收藏，任一类型满页就继续，重复页、请求失败或账号变化时抛错' },
             'sources/kugou/core/kugouProvider.ts': { getLikedSongIds: 'getKugouLikedPlaylistTracks 读到底，读不完就抛错' },
         },
     },

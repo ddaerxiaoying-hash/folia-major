@@ -1,0 +1,12 @@
+{
+  "name": {
+    "short": "Huawei",
+    "full": "Huawei Music"
+  },
+  "login": {
+    "title": "Masuk ke Huawei Music",
+    "note": "Pindai kode QR di jendela otorisasi Huawei."
+  },
+  "unavailable": "Masuk ke Huawei Music atau coba lagu lain.",
+  "liked": "Lagu yang disukai"
+}

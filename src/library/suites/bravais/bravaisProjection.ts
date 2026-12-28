@@ -49,7 +49,7 @@ export const projectHomeCardItem = (
         title: card.name,
         subtitle: [count, card.description].filter(Boolean).join(' · '),
         coverUrl: card.coverUrl,
-        badge: formatCollectionBadge(labels.kindLabel(kind), collectionCount),
+        badge: card.badge || formatCollectionBadge(labels.kindLabel(kind), collectionCount),
     };
     if (collectionCount !== undefined) item.trackCountLabel = labels.trackCount(collectionCount);
     return item;

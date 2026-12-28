@@ -295,6 +295,7 @@ if (process.platform === 'darwin' && process.arch === 'x64') {
   app.commandLine.appendSwitch('enable-gpu-rasterization');
 }
 
+const { sourceCredentialStore } = require('./sourceCredentialStore.cjs');
 const store = new Store({ projectName: 'Folia' });
 // Read before anything writes either store: a fresh profile (freshProfile.cjs: this config store and the mod-system
 // store both empty) is asked which sources it uses on the start prompt (Folium 2.0 plan §5.3, modSystem.cjs) and
@@ -6432,7 +6433,7 @@ app.whenReady().then(async () => {
       writeCommunityEnabled: (enabled) => store.set(COMMUNITY_MODS_SETTING_KEY, Boolean(enabled)),
       // The windows that run the app with the preload: each shows the community mods switch by itself.
       getFirstPartyWindows: () => [mainWindow, remoteControlWindow],
-      hostStore: store,
+      hostStore: sourceCredentialStore(store, Store),
       freshProfile: isFreshProfile,
       diagnostics: loginDiagnostics,
       reportError: (where, error) => crashLog.reportError(where, error, { announceToUser: false }),

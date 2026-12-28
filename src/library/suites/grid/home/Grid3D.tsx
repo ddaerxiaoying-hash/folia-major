@@ -347,9 +347,12 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         }
     };
 
+    const [draft, setDraft] = useState(searchQuery);
+    useEffect(() => { setDraft(searchQuery); }, [searchQuery]);
+
     const handleSearch = (e?: React.FormEvent) => {
         e?.preventDefault();
-        void runSearch(searchQuery);
+        void runSearch(draft);
     };
 
     const isSearchingActive = isSearching;
@@ -690,8 +693,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                 ref={searchInputRef}
                                 type="text"
                                 placeholder={homeViewTab === 'local' ? t('home.searchLocal') : homeViewTab === 'navidrome' ? t('home.searchNavidrome') : t('home.searchDatabase')}
-                                value={searchQuery}
-                                onChange={e => setSearchQuery(e.target.value)}
+                                value={draft}
+                                onChange={e => setDraft(e.target.value)}
                                 onFocus={() => setIsSearchHistoryOpen(true)}
                                 onKeyDown={event => {
                                     if (event.key === 'Escape' && isSearchHistoryOpen) {
@@ -716,6 +719,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                         <HomeSearchHistory
                                             items={searchHistory}
                                             onPick={item => {
+                                                setDraft(item);
                                                 setSearchQuery(item);
                                                 void runSearch(item);
                                             }}
@@ -761,8 +765,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                 ref={searchInputRef}
                                 type="text"
                                 placeholder={homeViewTab === 'local' ? t('home.searchLocal') : homeViewTab === 'navidrome' ? t('home.searchNavidrome') : t('home.searchDatabase')}
-                                value={searchQuery}
-                                onChange={e => setSearchQuery(e.target.value)}
+                                value={draft}
+                                onChange={e => setDraft(e.target.value)}
                                 onFocus={() => setIsSearchHistoryOpen(true)}
                                 onKeyDown={event => {
                                     // Esc 先收搜索历史（没有历史可收就不用先按一下）；历史收着时才收起整条
@@ -807,6 +811,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                         <HomeSearchHistory
                                             items={searchHistory}
                                             onPick={item => {
+                                                setDraft(item);
                                                 setSearchQuery(item);
                                                 void runSearch(item);
                                             }}
